@@ -14,40 +14,49 @@ static void WriteLog(const std::string& message)
 
     std::ofstream log(std::string(base) + "/ASILoader.log", std::ios::app);
     if (log.is_open())
+    {
         log << message << std::endl;
+        log.flush();
+    }
 }
 
 static std::string DetectFormat(const std::string& path)
 {
     std::ifstream file(path, std::ios::binary);
-    unsigned char header[20] = {};
 
-    if (!file.read(reinterpret_cast<char*>(header), sizeof(header)))
-        return "UNKNOWN/INVALID";
+    if (!file.is_open())
+        return "FILE ACCESS ERROR";
 
-    if (header[0] == 'M' && header[1] == 'Z')
+    Elf32_Ehdr header = {};
+
+    if (!file.read(reinterpret_cast<char*>(&header), sizeof(header)))
+        return "INVALID ELF HEADER";
+
+    if (header.e_ident[0] == 'M' && header.e_ident[1] == 'Z')
         return "WINDOWS PE - INCOMPATIBLE";
 
-    if (header[0] == 0x7f && header[1] == 'E' &&
-        header[2] == 'L' && header[3] == 'F')
-    {
-        if (header[4] != ELFCLASS32)
-            return "ELF NOT 32-BIT";
+    if (header.e_ident[EI_MAG0] != ELFMAG0 ||
+        header.e_ident[EI_MAG1] != ELFMAG1 ||
+        header.e_ident[EI_MAG2] != ELFMAG2 ||
+        header.e_ident[EI_MAG3] != ELFMAG3)
+        return "UNKNOWN FORMAT";
 
-        if (header[5] != ELFDATA2LSB)
-            return "ELF BYTE ORDER UNSUPPORTED";
+    if (header.e_ident[EI_CLASS] != ELFCLASS32)
+        return "NOT ELF32";
 
-        uint16_t machine =
-            static_cast<uint16_t>(header[18]) |
-            (static_cast<uint16_t>(header[19]) << 8);
+    if (header.e_ident[EI_DATA] != ELFDATA2LSB)
+        return "UNSUPPORTED BYTE ORDER";
 
-        if (machine == EM_ARM)
-            return "ELF ARM32 - NATIVE CANDIDATE";
+    if (header.e_machine != EM_ARM)
+        return "WRONG ARCHITECTURE";
 
-        return "ELF WRONG ARCHITECTURE";
-    }
+    if (header.e_version != EV_CURRENT)
+        return "INVALID ELF VERSION";
 
-    return "UNKNOWN FORMAT";
+    if (header.e_type != ET_DYN)
+        return "NOT A SHARED LIBRARY";
+
+    return "ELF ARM32 ET_DYN - CANDIDATE";
 }
 
 void ScanASI()
@@ -56,7 +65,7 @@ void ScanASI()
 
     if (!base || !*base)
     {
-        WriteLog("ASI directory unavailable");
+        WriteLog("ASI path unavailable");
         return;
     }
 
@@ -69,13 +78,15 @@ void ScanASI()
         return;
     }
 
-    WriteLog("Scanning: " + folder);
+    WriteLog("Starting ELF inspection: " + folder);
 
     struct dirent* entry;
+    int count = 0;
 
     while ((entry = readdir(dir)) != nullptr)
     {
         std::string name = entry->d_name;
+
         if (name.size() < 4)
             continue;
 
@@ -89,9 +100,13 @@ void ScanASI()
             continue;
 
         std::string path = folder + "/" + name;
+
         WriteLog(name + " -> " + DetectFormat(path));
+        count++;
     }
 
     closedir(dir);
-    WriteLog("ASI scan completed");
+
+    WriteLog("Files inspected: " + std::to_string(count));
+    WriteLog("ELF inspection completed");
 }
