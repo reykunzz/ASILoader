@@ -1,10 +1,11 @@
-name: Build ELF32 Test Library
+name: Build ASI Plugin Test
 
 on:
   workflow_dispatch:
   push:
     paths:
       - 'test/**'
+      - 'src/plugin_api.h'
       - '.github/workflows/test-library.yml'
 
 jobs:
@@ -18,18 +19,17 @@ jobs:
         with:
           ndk-version: r27c
 
-      - name: Build ARM32 ELF
+      - name: Build ARM32 Plugin
         run: |
           "$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/armv7a-linux-androideabi24-clang++" \
             -shared -fPIC -nostdlib \
             -Wl,-soname,libASILoaderTest.so \
             -o libASILoaderTest.so test/testlib.cpp
 
-      - name: Inspect ELF
+      - name: Verify exports
         run: |
           file libASILoaderTest.so
-          readelf -h libASILoaderTest.so
-          readelf -d libASILoaderTest.so
+          readelf -Ws libASILoaderTest.so | grep ASIPlugin
 
       - uses: actions/upload-artifact@v4
         with:
