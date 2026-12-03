@@ -7,6 +7,7 @@ LOCAL_MODULE := ASILoader
 LOCAL_SRC_FILES := \
     main.cpp \
     src/scanner.cpp \
+    src/loader.cpp \
     mod/logger.cpp
 
 LOCAL_CFLAGS += -O2 -DNDEBUG

@@ -4,6 +4,7 @@
 #include <mod/amlmod.h>
 #include <mod/logger.h>
 #include "src/scanner.h"
+#include "src/loader.h"
 
 MYMOD(asiloader.android, ASILoader, 0.1, ReyyXSA)
 
@@ -55,4 +56,5 @@ ON_MOD_LOAD()
 
     logger->Info("ASI Loader initialized");
     ScanASI();
+    LoadTestLibrary((g_asiPath + "/libASILoaderTest.so").c_str());
 }
