@@ -32,6 +32,7 @@ ON_MOD_LOAD()
     }
 
     g_asiPath = path;
+    logger->Info("AML Mods Path: %s", path);
     logger->Info("ASI Loader initialized");
     ScanASI();
 }
