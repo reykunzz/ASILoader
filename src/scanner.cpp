@@ -260,6 +260,48 @@ static std::string InspectELF(const std::string& path)
     return output.str();
 }
 
+
+static int ScanFolder(const std::string& folder,
+                      const std::string& extension)
+{
+    DIR* dir = opendir(folder.c_str());
+
+    if (!dir)
+    {
+        WriteLog("Folder not found: " + folder);
+        return 0;
+    }
+
+    struct dirent* entry;
+    int count = 0;
+
+    while ((entry = readdir(dir)) != nullptr)
+    {
+        std::string name = entry->d_name;
+        if (name == "libASILoader.so") continue;
+
+        if (name.size() < extension.size())
+            continue;
+
+        std::string ext = name.substr(name.size() - extension.size());
+
+        for (char& c : ext)
+            if (c >= 'A' && c <= 'Z')
+                c += 'a' - 'A';
+
+        if (ext != extension)
+            continue;
+
+        WriteLog("================================");
+        WriteLog("File: " + name);
+        WriteLog(InspectELF(folder + "/" + name));
+        count++;
+    }
+
+    closedir(dir);
+    return count;
+}
+
 void ScanASI()
 {
     const char* base = GetASILoaderPath();
@@ -270,43 +312,11 @@ void ScanASI()
         return;
     }
 
-    std::string folder = std::string(base) + "/ASI";
-    DIR* dir = opendir(folder.c_str());
-
-    if (!dir)
-    {
-        WriteLog("ASI folder not found: " + folder);
-        return;
-    }
-
     WriteLog("Starting ELF Dependency Inspection");
 
-    struct dirent* entry;
     int count = 0;
-
-    while ((entry = readdir(dir)) != nullptr)
-    {
-        std::string name = entry->d_name;
-
-        if (name.size() < 4)
-            continue;
-
-        std::string ext = name.substr(name.size() - 4);
-
-        for (char& c : ext)
-            if (c >= 'A' && c <= 'Z')
-                c += 'a' - 'A';
-
-        if (ext != ".asi")
-            continue;
-
-        WriteLog("================================");
-        WriteLog("File: " + name);
-        WriteLog(InspectELF(folder + "/" + name));
-        count++;
-    }
-
-    closedir(dir);
+    count += ScanFolder(std::string(base) + "/ASI", ".asi");
+    count += ScanFolder(std::string(base), ".so");
 
     WriteLog("Files inspected: " + std::to_string(count));
     WriteLog("Dependency inspection completed");
