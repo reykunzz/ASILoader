@@ -1,0 +1,37 @@
+name: Build ELF32 Test Library
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'test/**'
+      - '.github/workflows/test-library.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Android NDK
+        uses: nttld/setup-ndk@v1
+        with:
+          ndk-version: r27c
+
+      - name: Build ARM32 ELF
+        run: |
+          "$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/armv7a-linux-androideabi24-clang++" \
+            -shared -fPIC -nostdlib \
+            -Wl,-soname,libASILoaderTest.so \
+            -o libASILoaderTest.so test/testlib.cpp
+
+      - name: Inspect ELF
+        run: |
+          file libASILoaderTest.so
+          readelf -h libASILoaderTest.so
+          readelf -d libASILoaderTest.so
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ASILoader-Test-ARM32
+          path: libASILoaderTest.so
