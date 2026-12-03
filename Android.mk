@@ -6,7 +6,8 @@ LOCAL_MODULE := ASILoader
 
 LOCAL_SRC_FILES := \
     main.cpp \
-    src/scanner.cpp
+    src/scanner.cpp \
+    mod/logger.cpp
 
 LOCAL_CFLAGS += -O2 -DNDEBUG
 LOCAL_CPPFLAGS += -std=c++17 -Wall -Wextra
