@@ -48,7 +48,9 @@ ON_MOD_LOAD()
         return;
     }
 
-    g_asiPath = "/storage/emulated/0/Android_unprotected/data/com.rockstargames.gtasa/mods";
+    g_asiPath = path;
+    WriteASILog(std::string("AML Internal Path: ") + aml->GetInternalPath());
+    WriteASILog(std::string("AML Native Libs Path: ") + aml->GetNativeLibsPath());
 
     WriteASILog("================================");
     WriteASILog("ASI Loader initialized");
