@@ -1,12 +1,19 @@
 #include <string>
+#include <fstream>
 #include <mod/amlmod.h>
 #include <mod/logger.h>
-
 #include "src/scanner.h"
 
 MYMOD(asiloader.android, ASILoader, 0.1, ReyyXSA)
 
 static std::string g_asiPath;
+
+void WriteASILog(const std::string& message)
+{
+    std::ofstream log(g_asiPath + "/ASILoader.log", std::ios::app);
+    if (log.is_open())
+        log << message << std::endl;
+}
 
 const char* GetASILoaderPath()
 {
@@ -32,7 +39,11 @@ ON_MOD_LOAD()
     }
 
     g_asiPath = path;
-    logger->Info("AML Mods Path: %s", path);
+
+    WriteASILog("================================");
+    WriteASILog("ASI Loader initialized");
+    WriteASILog("AML Mods Path: " + g_asiPath);
+
     logger->Info("ASI Loader initialized");
     ScanASI();
 }

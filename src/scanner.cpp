@@ -1,17 +1,21 @@
 #include "scanner.h"
-
 #include <dirent.h>
 #include <elf.h>
 #include <fstream>
 #include <string>
-#include <vector>
 #include <cstdint>
-#include <android/log.h>
-
-#define TAG "ASILoader"
-#define LOGI(...) __android_log_print(ANDROID_LOG_INFO, TAG, __VA_ARGS__)
 
 extern const char* GetASILoaderPath();
+
+static void WriteLog(const std::string& message)
+{
+    const char* base = GetASILoaderPath();
+    if (!base || !*base) return;
+
+    std::ofstream log(std::string(base) + "/ASILoader.log", std::ios::app);
+    if (log.is_open())
+        log << message << std::endl;
+}
 
 static std::string DetectFormat(const std::string& path)
 {
@@ -52,7 +56,7 @@ void ScanASI()
 
     if (!base || !*base)
     {
-        LOGI("ASI directory unavailable");
+        WriteLog("ASI directory unavailable");
         return;
     }
 
@@ -61,11 +65,11 @@ void ScanASI()
 
     if (!dir)
     {
-        LOGI("ASI folder not found: %s", folder.c_str());
+        WriteLog("ASI folder not found: " + folder);
         return;
     }
 
-    LOGI("Scanning: %s", folder.c_str());
+    WriteLog("Scanning: " + folder);
 
     struct dirent* entry;
 
@@ -85,9 +89,9 @@ void ScanASI()
             continue;
 
         std::string path = folder + "/" + name;
-        LOGI("%s -> %s", name.c_str(), DetectFormat(path).c_str());
+        WriteLog(name + " -> " + DetectFormat(path));
     }
 
     closedir(dir);
-    LOGI("ASI scan completed");
+    WriteLog("ASI scan completed");
 }
