@@ -1,4 +1,5 @@
 #include <string>
+#include <android/log.h>
 #include <fstream>
 #include <mod/amlmod.h>
 #include <mod/logger.h>
@@ -10,9 +11,17 @@ static std::string g_asiPath;
 
 void WriteASILog(const std::string& message)
 {
+    __android_log_print(ANDROID_LOG_INFO, "ASILoader", "%s", message.c_str());
     std::ofstream log(g_asiPath + "/ASILoader.log", std::ios::app);
     if (log.is_open())
+    {
         log << message << std::endl;
+        log.flush();
+    }
+    else
+    {
+        __android_log_print(ANDROID_LOG_ERROR, "ASILoader", "Gagal membuka file: %s/ASILoader.log", g_asiPath.c_str());
+    }
 }
 
 const char* GetASILoaderPath()
