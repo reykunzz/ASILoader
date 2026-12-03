@@ -1,3 +1,4 @@
+#include <string>
 #include <mod/amlmod.h>
 #include <mod/logger.h>
 
