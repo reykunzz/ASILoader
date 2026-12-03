@@ -49,8 +49,6 @@ ON_MOD_LOAD()
     }
 
     g_asiPath = path;
-    WriteASILog(std::string("AML Internal Path: ") + aml->GetInternalPath());
-    WriteASILog(std::string("AML Native Libs Path: ") + aml->GetNativeLibsPath());
 
     WriteASILog("================================");
     WriteASILog("ASI Loader initialized");
@@ -58,5 +56,4 @@ ON_MOD_LOAD()
 
     logger->Info("ASI Loader initialized");
     ScanASI();
-    LoadTestLibrary((g_asiPath + "/libASILoaderTest.so").c_str());
 }
